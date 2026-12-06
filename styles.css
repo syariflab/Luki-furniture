@@ -2904,3 +2904,136 @@ button:active,a:active,[role="button"]:active {
 }
 @media(max-width:360px){.price-details{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.price-accordion summary .material-symbols-outlined{transition:none}}
+
+
+/* Header and footer wordmark — Concept 01: Modern Premium */
+.site-header{
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--line);
+}
+.header-main{
+  min-height:76px;
+}
+.header-main>.brand{
+  gap:0;
+  min-height:52px;
+}
+.brand-copy{
+  gap:3px;
+  transform:none;
+}
+.brand-copy strong{
+  color:var(--ink);
+  font:800 25px/1 var(--display);
+  letter-spacing:2.8px;
+}
+.brand-copy small{
+  margin-top:3px;
+  color:var(--muted);
+  font:700 8px/1.4 var(--body);
+  letter-spacing:2.15px;
+}
+.header-location{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:.15px;
+}
+.header-location .material-symbols-outlined{
+  color:var(--copper);
+  font-size:17px;
+}
+.icon-button{
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:var(--bg);
+  color:var(--ink);
+}
+.footer{
+  background:#292722;
+  color:#F6F2EC;
+  padding:56px 0 20px;
+}
+.footer-brand{
+  display:inline-flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  color:#fff;
+  text-decoration:none;
+}
+.footer-wordmark{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5px;
+}
+.footer-wordmark strong{
+  color:#fff;
+  font:800 29px/1 var(--display);
+  letter-spacing:3px;
+}
+.footer-wordmark small{
+  color:#D2BDA5;
+  font:700 9px/1.4 var(--body);
+  letter-spacing:2.35px;
+}
+.footer-brand-block h2{
+  margin-top:24px;
+}
+.footer-column h3{
+  color:#D2BDA5;
+}
+.footer-column>a,.footer-contact>span{
+  color:#D8D2C8;
+}
+.footer-column>a:hover{
+  color:#fff;
+}
+.footer-contact .material-symbols-outlined{
+  color:#D2BDA5;
+}
+.footer-bottom{
+  border-top-color:#514D45;
+  color:#BEB8AE;
+}
+@media(max-width:620px){
+  .header-main{
+    min-height:66px;
+  }
+  .brand-copy strong{
+    font-size:22px;
+    letter-spacing:2.4px;
+  }
+  .brand-copy small{
+    font-size:7px;
+    letter-spacing:1.8px;
+  }
+  .header-location{
+    font-size:9px;
+    gap:4px;
+  }
+  .header-location .material-symbols-outlined{
+    font-size:15px;
+  }
+  .icon-button{
+    width:36px;
+    height:36px;
+  }
+  .footer-wordmark strong{
+    font-size:27px;
+  }
+}
+@media(max-width:380px){
+  .header-main{
+    gap:6px;
+  }
+  .header-location{
+    font-size:8px;
+  }
+}
