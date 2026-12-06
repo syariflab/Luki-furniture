@@ -1,34 +1,77 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#F6F2EC">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Admin — LUKI Furniture</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:light;--bg:#F6F2EC;--paper:#fff;--ink:#292722;--muted:#746F66;--line:#E7E0D6;--accent:#B69B7D}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif;display:grid;place-items:center;padding:22px}
-    main{width:min(100%,560px);background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,5vw,38px);box-shadow:0 18px 50px #2927220d}
-    .brand{font:800 17px Manrope,sans-serif;letter-spacing:.04em;margin-bottom:28px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    h1{font:800 clamp(24px,5vw,32px)/1.15 Manrope,sans-serif;letter-spacing:-.04em;margin:10px 0 14px}
-    p{color:var(--muted);line-height:1.75;margin:0 0 14px}.notice{margin:22px 0;padding:16px;border:1px solid #ead9c7;border-radius:12px;background:#faf6f0;color:#51483f;line-height:1.7}
-    a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;background:var(--ink);color:white;text-decoration:none;font-weight:700}
-    small{display:block;margin-top:18px;color:var(--muted);line-height:1.6}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f2ec">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel Admin — LUKI Furniture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<link rel="stylesheet" href="./admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin.js" defer></script>
 </head>
 <body>
-  <main>
-    <div class="brand">LUKI FURNITURE</div>
-    <div class="eyebrow">Area pengelola</div>
-    <h1>Panel admin sedang dikunci sementara.</h1>
-    <p>Panel sebelumnya mengizinkan perubahan katalog tanpa proses login. Akses tersebut sudah ditutup agar pengunjung tidak dapat menambah, mengubah, atau menghapus produk dan foto.</p>
-    <div class="notice"><strong>Pengelolaan katalog sementara</strong><br>Masuk ke Supabase Dashboard menggunakan akun pemilik, lalu kelola tabel <code>categories</code>, <code>products</code>, <code>product_images</code>, dan file pada Storage bucket <code>product-images</code>.</div>
-    <a href="https://supabase.com/dashboard/project/qargnijwavdqcspwqmlu">Buka Supabase Dashboard</a>
-    <small>Panel admin akan dibuka kembali setelah autentikasi dan pembatasan akses khusus pemilik selesai diterapkan. Jangan pernah memasukkan service role key atau secret key ke halaman website.</small>
-  </main>
+<section class="login-screen" id="loginScreen">
+ <div class="login-card">
+  <div class="login-brand wordmark"><strong>LUKI</strong><small>F U R N I T U R E</small></div>
+  <div class="eyebrow">AREA PENGELOLA</div>
+  <h1>Masuk ke panel admin.</h1>
+  <p>Gunakan email pemilik yang telah diberi akses. Kami akan mengirim tautan masuk sekali pakai ke email Anda.</p>
+  <form id="loginForm">
+   <div class="field"><label for="loginEmail">Email admin</label><input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+   <button class="primary-btn" id="loginButton" type="submit"><span class="material-symbols-outlined">mail</span>Kirim tautan masuk</button>
+  </form>
+  <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
+  <div class="login-foot">Akses panel dibatasi melalui autentikasi dan izin database. Jangan pernah membagikan tautan masuk kepada orang lain.</div>
+ </div>
+</section>
+<div class="preview-banner" id="previewBanner" hidden>MODE PRATINJAU — data contoh, semua tindakan dinonaktifkan.</div>
+<div class="admin-app" id="adminApp" hidden>
+ <aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="wordmark"><strong>LUKI</strong><small>F U R N I T U R E</small></div></div>
+  <div class="sidebar-label">WORKSPACE</div>
+  <nav class="sidebar-nav" aria-label="Navigasi admin">
+   <button class="nav-item active" type="button" data-view="dashboard"><span class="material-symbols-outlined">grid_view</span>Dashboard</button>
+   <button class="nav-item" type="button" data-view="products"><span class="material-symbols-outlined">inventory_2</span>Produk</button>
+  </nav>
+  <div class="sidebar-bottom"><strong>Panel Pengelola</strong>LUKI Furniture · Karawang<br>Versi awal dashboard</div>
+ </aside>
+ <div class="mobile-overlay" id="mobileOverlay"></div>
+ <main class="main-shell">
+  <header class="topbar">
+   <div class="topbar-left">
+    <button class="icon-btn mobile-menu" id="menuButton" type="button" aria-label="Buka navigasi"><span class="material-symbols-outlined">menu</span></button>
+    <div><div class="topbar-title" id="topbarTitle">Dashboard</div><div class="topbar-subtitle">Ringkasan pengelolaan katalog</div></div>
+   </div>
+   <div class="topbar-actions">
+    <div class="profile-chip"><span class="avatar" id="userAvatar">L</span><span class="profile-copy" id="userEmail">Admin</span></div>
+    <button class="icon-btn" id="logoutButton" type="button" aria-label="Keluar" title="Keluar"><span class="material-symbols-outlined">logout</span></button>
+   </div>
+  </header>
+  <div class="content">
+   <section class="page-view active" id="dashboardView">
+    <div class="page-heading"><div><div class="eyebrow">OVERVIEW</div><h1>Ringkasan katalog.</h1><p>Pantau produk dan kelengkapan katalog LUKI Furniture.</p></div></div>
+    <div class="stats-grid">
+     <article class="stat-card"><div class="stat-top"><span>Total produk</span><span class="stat-icon"><span class="material-symbols-outlined">inventory_2</span></span></div><div class="stat-value" id="statProducts">—</div><div class="stat-note">Semua produk tersimpan</div></article>
+     <article class="stat-card"><div class="stat-top"><span>Produk aktif</span><span class="stat-icon"><span class="material-symbols-outlined">visibility</span></span></div><div class="stat-value" id="statActive">—</div><div class="stat-note">Ditampilkan di katalog publik</div></article>
+     <article class="stat-card"><div class="stat-top"><span>Kategori</span><span class="stat-icon"><span class="material-symbols-outlined">category</span></span></div><div class="stat-value" id="statCategories">—</div><div class="stat-note">Kategori tersedia</div></article>
+     <article class="stat-card"><div class="stat-top"><span>Foto produk</span><span class="stat-icon"><span class="material-symbols-outlined">photo_library</span></span></div><div class="stat-value" id="statImages">—</div><div class="stat-note">Foto pada galeri katalog</div></article>
+    </div>
+    <section class="panel">
+     <div class="panel-head"><div><h2>Produk terbaru</h2><p>Produk yang terakhir ditambahkan ke katalog.</p></div><button class="panel-link" type="button" data-view="products">Lihat semua produk</button></div>
+     <div class="table-wrap"><table><thead><tr><th>Produk</th><th>Kategori</th><th>Status</th></tr></thead><tbody id="recentProducts"><tr><td colspan="3"><div class="empty-state">Memuat ringkasan produk...</div></td></tr></tbody></table></div>
+    </section>
+   </section>
+   <section class="page-view" id="productsView">
+    <div class="page-heading"><div><div class="eyebrow">KATALOG</div><h1>Produk.</h1><p>Kelola informasi, status, dan foto produk LUKI Furniture.</p></div><button class="primary-btn" id="addProductButton" type="button" disabled><span class="material-symbols-outlined">add</span>Tambah produk</button></div>
+    <section class="panel"><div class="panel-head"><div><h2>Semua produk</h2><p>Fitur pengelolaan produk sedang disiapkan.</p></div></div><div class="empty-state"><strong>Pengelolaan produk belum diaktifkan.</strong>Tahap berikutnya akan menghubungkan formulir produk, upload foto, dan aksi katalog ke Supabase.</div></section>
+   </section>
+  </div>
+ </main>
+</div>
 </body>
 </html>
