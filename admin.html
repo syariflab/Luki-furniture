@@ -67,11 +67,36 @@
     </section>
    </section>
    <section class="page-view" id="productsView">
-    <div class="page-heading"><div><div class="eyebrow">KATALOG</div><h1>Produk.</h1><p>Kelola informasi, status, dan foto produk LUKI Furniture.</p></div><button class="primary-btn" id="addProductButton" type="button" disabled><span class="material-symbols-outlined">add</span>Tambah produk</button></div>
-    <section class="panel"><div class="panel-head"><div><h2>Semua produk</h2><p>Fitur pengelolaan produk sedang disiapkan.</p></div></div><div class="empty-state"><strong>Pengelolaan produk belum diaktifkan.</strong>Tahap berikutnya akan menghubungkan formulir produk, upload foto, dan aksi katalog ke Supabase.</div></section>
+    <div class="page-heading"><div><div class="eyebrow">KATALOG</div><h1>Produk.</h1><p>Kelola informasi, status, dan foto produk LUKI Furniture.</p></div><button class="primary-btn" id="addProductButton" type="button"><span class="material-symbols-outlined">add</span>Tambah produk</button></div>
+    <section class="panel">
+     <div class="product-toolbar"><label class="search-field"><span class="material-symbols-outlined">search</span><input id="productSearch" type="search" placeholder="Cari nama produk atau kategori..." aria-label="Cari produk"></label><select id="productStatusFilter" aria-label="Filter status"><option value="all">Semua status</option><option value="active">Aktif</option><option value="inactive">Disembunyikan</option></select></div>
+     <div class="table-wrap"><table class="product-table"><thead><tr><th>Produk</th><th>Kategori</th><th>Status</th><th>Unggulan</th><th>Aksi</th></tr></thead><tbody id="productRows"><tr><td colspan="5"><div class="empty-state">Memuat produk...</div></td></tr></tbody></table></div>
+     <div class="table-foot" id="productTableFoot">Memuat data katalog...</div>
+    </section>
    </section>
   </div>
  </main>
 </div>
+<dialog class="product-modal" id="productModal" aria-labelledby="productModalTitle">
+ <form id="productForm" class="product-form">
+  <header class="modal-head"><div><div class="eyebrow">KATALOG LUKI FURNITURE</div><h2 id="productModalTitle">Tambah produk</h2></div><button class="icon-btn" id="closeProductModal" type="button" aria-label="Tutup formulir"><span class="material-symbols-outlined">close</span></button></header>
+  <div class="modal-body">
+   <div class="form-grid">
+    <div class="field span-2"><label for="productName">Nama produk *</label><input id="productName" name="name" required maxlength="120" placeholder="Contoh: Kitchen Set Minimalis"></div>
+    <div class="field"><label for="productCategory">Kategori *</label><select id="productCategory" name="category_id" required><option value="">Pilih kategori</option></select></div>
+    <div class="field"><label for="productStock">Stok / unit</label><input id="productStock" name="stock" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+    <div class="field span-2"><label for="productShortDescription">Deskripsi singkat</label><input id="productShortDescription" name="short_description" maxlength="180" placeholder="Ringkasan singkat untuk katalog"></div>
+    <div class="field span-2"><label for="productDescription">Deskripsi lengkap</label><textarea id="productDescription" name="description" rows="4" maxlength="3000" placeholder="Jelaskan detail produk, fungsi, dan keunggulannya."></textarea></div>
+    <div class="field"><label for="productMaterial">Material</label><input id="productMaterial" name="material" maxlength="180" placeholder="Contoh: Blokmin, HPL Taco"></div>
+    <div class="field"><label for="productDimensions">Ukuran / dimensi</label><input id="productDimensions" name="dimensions" maxlength="120" placeholder="Contoh: 240 × 60 × 85 cm"></div>
+    <div class="field"><label for="productColor">Warna</label><input id="productColor" name="color" maxlength="80" placeholder="Contoh: Putih matte"></div>
+    <div class="field span-2"><label for="productPhotos">Foto produk (maksimal 3 foto)</label><input id="productPhotos" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><small class="field-help">Format JPG, PNG, WebP, atau AVIF. Maksimal 8 MB per foto. Jika memilih foto baru saat mengedit, galeri lama akan diganti.</small><div class="photo-preview" id="photoPreview"></div></div>
+   </div>
+   <div class="toggle-row"><label><input id="productFeatured" type="checkbox"> <span><strong>Produk unggulan</strong><small>Tampilkan penanda produk unggulan.</small></span></label><label><input id="productActive" type="checkbox" checked> <span><strong>Tampilkan di katalog</strong><small>Nonaktifkan untuk menyembunyikan produk.</small></span></label></div>
+   <p class="form-message" id="productFormMessage" role="status" aria-live="polite"></p>
+  </div>
+  <footer class="modal-foot"><button class="secondary-btn" id="cancelProduct" type="button">Batal</button><button class="primary-btn" id="saveProductButton" type="submit">Simpan produk</button></footer>
+ </form>
+</dialog>
 </body>
 </html>
