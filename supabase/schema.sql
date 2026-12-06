@@ -79,8 +79,8 @@ alter table public.site_settings enable row level security;
 
 grant usage on schema public to anon, authenticated;
 grant select on public.categories, public.products, public.product_images, public.site_settings to anon, authenticated;
-revoke insert, update, delete on public.categories, public.products, public.product_images, public.site_settings from public, anon, authenticated;
-revoke insert, update, delete on storage.objects from public, anon, authenticated;
+revoke insert, update, delete, truncate, references, trigger on public.categories, public.products, public.product_images, public.site_settings from public, anon, authenticated;
+revoke insert, update, delete, truncate, references, trigger on storage.objects from public, anon, authenticated;
 
 drop policy if exists "Public can read active categories" on public.categories;
 create policy "Public can read active categories"
@@ -141,7 +141,3 @@ insert into public.site_settings (key, value) values
   ('whatsapp_number', ''),
   ('instagram_url', '')
 on conflict (key) do nothing;
-
-
--- Public catalog clients are read-only. RLS controls visible rows; grants control operations.
-REVOKE TRUNCATE ON TABLE public.categories, public.products, public.product_images, public.site_settings FROM anon, authenticated, PUBLIC;
