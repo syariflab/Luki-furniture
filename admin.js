@@ -2,6 +2,7 @@
 'use strict';
 const SUPABASE_URL='https://qargnijwavdqcspwqmlu.supabase.co';
 const SUPABASE_KEY='sb_publishable_YGPdNyRX8n7ryQhh5a6EAQ_aWc-Ggeg';
+const AUTH_REDIRECT_URL='https://syariflab.github.io/Luki-furniture/admin.html';
 const MAX_PHOTOS=3,MAX_FILE_SIZE=8*1024*1024;
 const ALLOWED_TYPES=['image/jpeg','image/png','image/webp','image/avif'];
 const $=id=>document.getElementById(id);
@@ -16,7 +17,7 @@ function setProductMessage(text,type=''){formMessage(text,type)}
 async function requestLogin(event){
  event.preventDefault();const email=$('loginEmail').value.trim().toLowerCase();if(!email)return;
  const button=$('loginButton');button.disabled=true;button.textContent='Mengirim tautan...';message('Mengirim tautan masuk ke email Anda.');
- try{const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});if(error)throw error;message('Tautan masuk telah diminta. Periksa kotak masuk dan folder spam email Anda.','success')}
+ try{const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:AUTH_REDIRECT_URL,shouldCreateUser:true}});if(error)throw error;message('Tautan masuk telah diminta. Periksa kotak masuk dan folder spam email Anda.','success')}
  catch(error){message(error.message||'Tautan masuk gagal dikirim. Coba lagi.','error')}
  finally{button.disabled=false;button.innerHTML='<span class="material-symbols-outlined">mail</span>Kirim tautan masuk'}
 }
@@ -138,6 +139,8 @@ function previewMode(){
  $('productTableFoot').textContent='4 produk · mode pratinjau';$('addProductButton').disabled=true;
 }
 async function init(){
+ const authError=new URLSearchParams(location.hash.slice(1));
+ if(authError.has('error_code')){const code=authError.get('error_code');const description=authError.get('error_description')||'Autentikasi gagal.';history.replaceState(null,'',location.pathname+location.search);message(code==='otp_expired'?'Tautan login sudah kedaluwarsa atau pernah digunakan. Minta tautan baru dan buka segera dari email terbaru.':description,'error')}
  if(!window.supabase){message('Library Supabase gagal dimuat. Periksa koneksi internet.','error');return}
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  if(preview){
