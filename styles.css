@@ -385,3 +385,15 @@ body{background:var(--bg);color:var(--ink)}
   --body: 'DM Sans', sans-serif;
   color-scheme: light;
 }
+
+/* Inspiration gallery — clear separation from verified project portfolio */
+.inspiration-gallery{background:var(--bg);padding-top:64px;padding-bottom:76px}
+.gallery-disclaimer{margin:0 0 22px;padding:12px 15px;border-left:2px solid var(--copper);background:#EEE9E1;color:var(--muted);font-size:11px;line-height:1.7}
+.design-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.design-card{min-width:0;margin:0;background:#fff;border:1px solid var(--line);overflow:hidden;border-radius:3px}
+.design-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#EEE9E1}
+.design-card figcaption{display:grid;gap:5px;padding:14px 15px 16px}
+.design-card figcaption strong{font:700 14px var(--display);color:var(--ink)}
+.design-card figcaption span{font-size:11px;line-height:1.6;color:var(--muted)}
+@media(max-width:760px){.design-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.inspiration-gallery{padding-top:48px;padding-bottom:56px}}
+@media(max-width:480px){.design-grid{grid-template-columns:1fr}.design-card img{aspect-ratio:4/3}}
