@@ -109,10 +109,14 @@ on public.site_settings for select
 to anon, authenticated
 using (true);
 
--- Public image bucket. Upload/delete permissions are intentionally not granted to visitors.
+-- Public image bucket. Visitors may read images only; upload/delete permissions are not granted.
+-- Restrict uploads to common image formats and 8 MB per file.
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
-on conflict (id) do update set public = true;
+on conflict (id) do update set
+  public = true,
+  file_size_limit = 8388608,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp','image/avif'];
 
 drop policy if exists "Public can view product images" on storage.objects;
 create policy "Public can view product images"
