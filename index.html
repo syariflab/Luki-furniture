@@ -108,7 +108,12 @@ function render(){
   return (!cat||p.category_id===cat)&&(!q||haystack.includes(q));
  }).sort((a,b)=>Number(Boolean(b.is_featured))-Number(Boolean(a.is_featured)));
  $('productCount').textContent=rows.length+' produk';
- if(!rows.length){grid.innerHTML='<div class="catalog-state">Produk belum tersedia atau tidak ditemukan.</div>';return}
+ if(!rows.length){
+  const selectedCategory=filter.selectedOptions?.[0]?.textContent||'kategori ini';
+  const message=q?'Tidak ada produk yang cocok dengan pencarian.':cat?'Belum ada produk dalam kategori '+selectedCategory+'.':'Belum ada produk yang tersedia saat ini.';
+  grid.innerHTML='<div class="catalog-state">'+esc(message)+'</div>';
+  return;
+ }
  grid.innerHTML=rows.map(p=>{
   const image=safeImageUrl(p.cover_image);
   const category=p.categories?.name||'Custom furniture';
