@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">LUKI Furniture monogram</title>
+  <desc id="desc">Monogram LF geometris dengan inspirasi garis arsitektur interior.</desc>
+  <g fill="none" stroke="#292722" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M34 28V132H126"/>
+    <path d="M68 28H126V80H68V132"/>
+  </g>
+  <path d="M126 28V46" fill="none" stroke="#B69B7D" stroke-width="8" stroke-linecap="square"/>
+</svg>
