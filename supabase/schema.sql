@@ -80,7 +80,6 @@ alter table public.site_settings enable row level security;
 grant usage on schema public to anon, authenticated;
 grant select on public.categories, public.products, public.product_images, public.site_settings to anon, authenticated;
 revoke insert, update, delete, truncate, references, trigger on public.categories, public.products, public.product_images, public.site_settings from public, anon, authenticated;
-revoke insert, update, delete, truncate, references, trigger on storage.objects from public, anon, authenticated;
 
 drop policy if exists "Public can read active categories" on public.categories;
 create policy "Public can read active categories"
@@ -111,7 +110,7 @@ on public.site_settings for select
 to anon, authenticated
 using (true);
 
--- Public image bucket. Visitors may read images only; upload/delete permissions are not granted.
+-- Public image bucket. RLS allows public image reads only; no write policies are defined.
 -- Restrict uploads to common image formats and 8 MB per file.
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
