@@ -2852,3 +2852,55 @@ button:active,a:active,[role="button"]:active {
   flex: 0 0 100%;
   height: 100%;
 }
+
+
+/* Pricing section redesign — editorial minimalist cards */
+.pricing{padding:76px 0;background:#F6F2EC}
+.pricing .section-head{align-items:end;margin-bottom:18px}
+.price-intro{max-width:680px;margin:0 0 34px;color:#625D55;font-size:13px;line-height:1.8}
+.price-category{margin:0 0 42px}
+.price-category-heading{display:flex;align-items:flex-start;gap:14px;margin:0 0 18px;padding-bottom:13px;border-bottom:1px solid #DCD4C9}
+.price-category-heading>span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #B69B7D;color:#78654F;font-size:11px;font-weight:700}
+.price-category-heading h3{margin:0;color:#292722;font:700 21px/1.25 Manrope,sans-serif;letter-spacing:-.4px}
+.price-category-heading p{margin:5px 0 0;color:#777168;font-size:11px;line-height:1.6}
+.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.price-card{min-width:0;display:flex;flex-direction:column;padding:21px;background:#fff;border:1px solid #E4DDD3;border-radius:4px;box-shadow:none}
+.price-card--featured{border-color:#B69B7D;background:#FFFEFC}
+.price-card-top{min-height:130px}
+.price-label{display:inline-block;margin-bottom:12px;color:#81705A;font-size:9px;font-weight:800;letter-spacing:1.25px}
+.price-card h3{margin:0 0 12px;color:#292722;font:700 17px/1.35 Manrope,sans-serif;letter-spacing:-.3px}
+.price-card .price{color:#292722;font:800 clamp(21px,3vw,27px)/1.2 Manrope,sans-serif;letter-spacing:-.8px;overflow-wrap:anywhere}
+.price-card .unit{display:inline-block;margin-left:5px;color:#777168;font:500 11px/1.5 "DM Sans",sans-serif;letter-spacing:0}
+.price-accordion{margin-top:15px;border-top:1px solid #EEE9E1;border-bottom:1px solid #EEE9E1}
+.price-accordion summary{min-height:47px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:#5D5347;font-size:11px;font-weight:700}
+.price-accordion summary::-webkit-details-marker{display:none}
+.price-accordion summary .material-symbols-outlined{font-size:19px;transition:transform .2s}
+.price-accordion[open] summary .material-symbols-outlined{transform:rotate(45deg)}
+.price-accordion summary:focus-visible,.price-consult:focus-visible{outline:2px solid #8A7359;outline-offset:3px}
+.price-details{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:2px 0 16px}
+.price-spec-group h4{margin:9px 0 8px;color:#8A7359;font-size:10px;font-weight:800;letter-spacing:.6px}
+.price-spec-group ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.price-spec-group li{position:relative;padding-left:15px;color:#625D55;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.price-spec-group li:before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#B69B7D}
+.price-consult{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;margin-top:auto;padding:10px 0 0;color:#6E604E;font-size:11px;font-weight:700;text-decoration:none}
+.price-consult .material-symbols-outlined{font-size:17px}
+.price-consult:hover{color:#292722}
+.price-note{max-width:760px;margin:4px 0 0;padding:14px 16px;border-left:2px solid #B69B7D;background:#EEE9E1;color:#625D55;font-size:11px;line-height:1.8}
+@media(max-width:640px){
+ .pricing{padding:52px 0}
+ .pricing .section-head{gap:12px}
+ .price-intro{margin-bottom:26px;font-size:12px}
+ .price-category{margin-bottom:32px}
+ .price-category-heading{gap:11px;margin-bottom:13px}
+ .price-category-heading h3{font-size:18px}
+ .price-category-heading p{font-size:10px}
+ .price-grid{grid-template-columns:1fr;gap:12px}
+ .price-card{padding:17px}
+ .price-card-top{min-height:0;padding-bottom:3px}
+ .price-card h3{font-size:16px}
+ .price-card .price{font-size:24px}
+ .price-details{grid-template-columns:1fr 1fr;gap:10px}
+ .price-spec-group li{font-size:10px}
+}
+@media(max-width:360px){.price-details{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.price-accordion summary .material-symbols-outlined{transition:none}}
