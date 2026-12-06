@@ -2,7 +2,8 @@
 'use strict';
 const SUPABASE_URL='https://qargnijwavdqcspwqmlu.supabase.co';
 const SUPABASE_KEY='sb_publishable_YGPdNyRX8n7ryQhh5a6EAQ_aWc-Ggeg';
-const AUTH_REDIRECT_URL='https://syariflab.github.io/Luki-furniture/admin.html';
+const ADMIN_USERNAME='admin';
+const ADMIN_AUTH_EMAIL='ccsaripudin23@gmail.com';
 const MAX_PHOTOS=3,MAX_FILE_SIZE=8*1024*1024;
 const ALLOWED_TYPES=['image/jpeg','image/png','image/webp','image/avif'];
 const $=id=>document.getElementById(id);
@@ -15,11 +16,16 @@ function showApp(user){$('loginScreen').hidden=true;$('previewBanner').hidden=!p
 function setView(name){const dashboard=name==='dashboard';$('dashboardView').classList.toggle('active',dashboard);$('productsView').classList.toggle('active',!dashboard);$('topbarTitle').textContent=dashboard?'Dashboard':'Produk';document.querySelectorAll('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===name));$('sidebar').classList.remove('open');$('mobileOverlay').classList.remove('open')}
 function setProductMessage(text,type=''){formMessage(text,type)}
 async function requestLogin(event){
- event.preventDefault();const email=$('loginEmail').value.trim().toLowerCase();if(!email)return;
- const button=$('loginButton');button.disabled=true;button.textContent='Mengirim tautan...';message('Mengirim tautan masuk ke email Anda.');
- try{const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:AUTH_REDIRECT_URL,shouldCreateUser:true}});if(error)throw error;message('Tautan masuk telah diminta. Periksa kotak masuk dan folder spam email Anda.','success')}
- catch(error){message(error.message||'Tautan masuk gagal dikirim. Coba lagi.','error')}
- finally{button.disabled=false;button.innerHTML='<span class="material-symbols-outlined">mail</span>Kirim tautan masuk'}
+ event.preventDefault();
+ const username=$('loginUsername').value.trim().toLowerCase();
+ const password=$('loginPassword').value;
+ if(username!==ADMIN_USERNAME||!password){message('Username atau password salah.','error');return}
+ const button=$('loginButton');button.disabled=true;button.textContent='Memeriksa akun...';message('Memverifikasi username dan password.');
+ try{
+  const {error}=await db.auth.signInWithPassword({email:ADMIN_AUTH_EMAIL,password});
+  if(error)throw error;
+ }catch(error){message('Login gagal. Periksa username dan password, lalu coba lagi.','error');console.error('Admin sign-in:',error)}
+ finally{button.disabled=false;button.innerHTML='<span class="material-symbols-outlined">lock_open</span>Masuk ke panel'}
 }
 async function authorize(user){
  session=user;const {data,error}=await db.from('admin_users').select('email').eq('email',(user.email||'').toLowerCase()).maybeSingle();
