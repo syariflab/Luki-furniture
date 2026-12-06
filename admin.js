@@ -21,7 +21,7 @@ async function requestLogin(event){
  finally{button.disabled=false;button.innerHTML='<span class="material-symbols-outlined">mail</span>Kirim tautan masuk'}
 }
 async function authorize(user){
- session=user;const {data,error}=await db.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+ session=user;const {data,error}=await db.from('admin_users').select('email').eq('email',(user.email||'').toLowerCase()).maybeSingle();
  if(error){showLogin();message('Autentikasi berhasil, tetapi daftar izin admin belum siap. Panel belum dapat dibuka.','error');console.error('Admin allowlist check:',error);return}
  if(!data){showLogin();message('Akun ini belum diberi izin pengelola. Hubungi pemilik LUKI Furniture.','error');return}
  showApp(user);await loadData();
