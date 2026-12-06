@@ -32,4 +32,18 @@ Add categories and products through **Table Editor**. Set `is_active = true` to 
 - Do not share your database password, service_role key, or secret key.
 
 ## Current status
-The schema is committed. The live website connection still needs the project's URL and publishable/anon key. No Supabase project has been connected yet.
+The schema is committed. The website is connected to the Supabase project. Public visitors have read-only access to active catalog data and public product images. Public write policies have been removed. Product changes must currently be made by the owner in Supabase Dashboard.
+
+
+## Admin panel security
+
+The public `admin.html` page is intentionally locked. The previous version allowed unauthenticated writes with the browser publishable key. Do not restore those write policies.
+
+Before reopening the admin panel:
+1. Implement Supabase Auth sign-in.
+2. Authorize only the store owner (use a trusted server-side claim or explicit owner UID allowlist; never trust editable user metadata).
+3. Add owner-only RLS policies for product/category/settings changes.
+4. Add owner-only Storage upload/update/delete policies for `product-images`.
+5. Test as both anonymous visitor and signed-in non-owner.
+
+The `product-images` bucket is public for image delivery, but uploads and mutations are not public. The bucket limits each upload to 8 MB and JPEG, PNG, WebP, or AVIF.
