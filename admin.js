@@ -58,7 +58,7 @@ async function loadData(){
  $('recentProducts').innerHTML='<tr><td colspan="3"><div class="empty-state">Memuat ringkasan produk...</div></td></tr>';
  $('productRows').innerHTML='<tr><td colspan="5"><div class="empty-state">Memuat produk...</div></td></tr>';
  const [pr,cr,ir]=await Promise.all([
-  db.from('products').select('id,name,slug,short_description,description,material,dimensions,color,stock,cover_image,is_featured,is_active,created_at,categories(name)').order('created_at',{ascending:false}),
+  db.from('products').select('id,name,slug,category_id,short_description,description,material,dimensions,color,stock,cover_image,is_featured,is_active,created_at,categories(name)').order('created_at',{ascending:false}),
   db.from('categories').select('id,name,is_active').order('sort_order'),
   db.from('product_images').select('id,product_id,image_url,alt_text,sort_order').order('sort_order')
  ]);
@@ -85,7 +85,7 @@ function closeProductModal(){$('productModal').close?.();$('productModal').remov
 function slugify(text){return text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'produk'}
 function fileNameSafe(name){return name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-90)||'foto'}
 async function uploadPhotos(productId,files){
- const uploaded=[];for(let index=0;index<files.length;index++){const file=files[index],path=productId+'/'+Date.now()+'-'+index+'-'+fileNameSafe(file.name);const {error}=await db.storage.from('product-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error){if(uploaded.length)await db.storage.from('product-images').remove(uploaded);throw error}const {data}=db.storage.from('product-images').getPublicUrl(path);uploaded.push(path);uploaded[index]={path,url:data.publicUrl}}
+ const uploaded=[];for(let index=0;index<files.length;index++){const file=files[index],path=productId+'/'+Date.now()+'-'+index+'-'+fileNameSafe(file.name);const {error}=await db.storage.from('product-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error){if(uploaded.length)await db.storage.from('product-images').remove(uploaded.map(item=>item.path));throw error}const {data}=db.storage.from('product-images').getPublicUrl(path);uploaded.push(path);uploaded[index]={path,url:data.publicUrl}}
  return uploaded;
 }
 async function saveProduct(event){
@@ -107,8 +107,8 @@ async function saveProduct(event){
    uploaded=await uploadPhotos(id,files);
    const {error:deleteError}=await db.from('product_images').delete().eq('product_id',id);if(deleteError)throw deleteError;
    const rows=uploaded.map((photo,index)=>({product_id:id,image_url:photo.url,alt_text:name+' — foto '+(index+1),sort_order:index}));
-   const {error:insertError}=await db.from('product_images').insert(rows);if(insertError)throw insertError;
-   const {error:coverError}=await db.from('products').update({cover_image:uploaded[0]?.url||null}).eq('id',id);if(coverError)throw coverError;
+   const {error:insertError}=await db.from('product_images').insert(rows);if(insertError){if(oldImages.length){const restore=oldImages.map(({id,product_id,image_url,alt_text,sort_order})=>({id,product_id,image_url,alt_text,sort_order}));const {error:restoreError}=await db.from('product_images').insert(restore);if(restoreError)console.error('Restore previous gallery failed:',restoreError)}throw insertError;}
+   const {error:coverError}=await db.from('products').update({cover_image:uploaded[0]?.url||null}).eq('id',id);if(coverError){await db.from('product_images').delete().eq('product_id',id);if(oldImages.length){const restore=oldImages.map(({id,product_id,image_url,alt_text,sort_order})=>({id,product_id,image_url,alt_text,sort_order}));const {error:restoreError}=await db.from('product_images').insert(restore);if(restoreError)console.error('Restore previous gallery failed:',restoreError)}throw coverError;}
    const oldPaths=[...new Set(oldImages.map(x=>storagePath(x.image_url)).filter(Boolean))];if(oldProduct?.cover_image){const p=storagePath(oldProduct.cover_image);if(p)oldPaths.push(p)}
    if(oldPaths.length)await db.storage.from('product-images').remove([...new Set(oldPaths)]);
   }
@@ -152,7 +152,6 @@ async function init(){
  $('productForm').addEventListener('submit',saveProduct);
  $('productPhotos').addEventListener('change',()=>{const files=[...$('productPhotos').files];if(files.length>MAX_PHOTOS){$('productPhotos').value='';setProductMessage('Maksimal 3 foto. Pilih ulang foto yang diperlukan.','error');renderPhotoPreview([],existingImages);return}renderPhotoPreview(files,existingImages);setProductMessage(files.length?'Foto baru akan menggantikan galeri saat ini.':'')});
  $('productSearch').addEventListener('input',renderProducts);$('productStatusFilter').addEventListener('change',renderProducts);
- document.querySelectorAll('[data-view="products"]').forEach(el=>el.addEventListener('click',()=>setView('products')));
  const {data:{session:currentSession}}=await db.auth.getSession();if(currentSession?.user)await authorize(currentSession.user);
  db.auth.onAuthStateChange((event,nextSession)=>{if(event==='SIGNED_IN'&&nextSession?.user)setTimeout(()=>authorize(nextSession.user),0);if(event==='SIGNED_OUT'){session=null;showLogin()}});
 }
