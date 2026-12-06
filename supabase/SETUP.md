@@ -27,7 +27,8 @@ Add categories and products through **Table Editor**. Set `is_active = true` to 
 
 ## Security notes
 - Public website visitors can only read active catalog entries and settings.
-- Public insert, update, and delete policies are intentionally not enabled.
+- Public insert, update, delete, truncate, references, and trigger privileges are revoked for catalog tables.
+- Public write and mutation privileges on `storage.objects` are revoked; only image delivery is allowed.
 - Manage products using the Supabase dashboard for now. An admin panel can be built later with Supabase Auth and restricted policies.
 - Do not share your database password, service_role key, or secret key.
 
@@ -46,4 +47,4 @@ Before reopening the admin panel:
 4. Add owner-only Storage upload/update/delete policies for `product-images`.
 5. Test as both anonymous visitor and signed-in non-owner.
 
-The `product-images` bucket is public for image delivery, but uploads and mutations are not public. The bucket limits each upload to 8 MB and JPEG, PNG, WebP, or AVIF.
+The `product-images` bucket is public for image delivery, but uploads and mutations are not public. The `storage.objects` table keeps read access for delivery while INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, and TRIGGER privileges are revoked from public client roles. The bucket limits each upload to 8 MB and JPEG, PNG, WebP, or AVIF.
