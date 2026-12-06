@@ -141,3 +141,7 @@ insert into public.site_settings (key, value) values
   ('whatsapp_number', ''),
   ('instagram_url', '')
 on conflict (key) do nothing;
+
+
+-- Public catalog clients are read-only. RLS controls visible rows; grants control operations.
+REVOKE TRUNCATE ON TABLE public.categories, public.products, public.product_images, public.site_settings FROM anon, authenticated, PUBLIC;
