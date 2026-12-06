@@ -140,7 +140,13 @@ function previewMode(){
 async function init(){
  if(!window.supabase){message('Library Supabase gagal dimuat. Periksa koneksi internet.','error');return}
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- if(preview){previewMode();return}
+ if(preview){
+  previewMode();
+  document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>setView(el.dataset.view)));
+  $('menuButton').addEventListener('click',()=>{$('sidebar').classList.add('open');$('mobileOverlay').classList.add('open')});
+  $('mobileOverlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('mobileOverlay').classList.remove('open')});
+  return;
+ }
  $('loginForm').addEventListener('submit',requestLogin);
  document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>setView(el.dataset.view)));
  $('menuButton').addEventListener('click',()=>{$('sidebar').classList.add('open');$('mobileOverlay').classList.add('open')});
