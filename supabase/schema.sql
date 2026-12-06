@@ -140,3 +140,159 @@ insert into public.site_settings (key, value) values
   ('whatsapp_number', ''),
   ('instagram_url', '')
 on conflict (key) do nothing;
+
+
+-- Admin dashboard access. Only the verified owner email below is allowlisted.
+-- The browser uses the publishable key; all write access is enforced by RLS.
+create table if not exists public.admin_users (
+  email text primary key,
+  created_at timestamptz not null default now(),
+  constraint admin_users_email_normalized check (
+    email = lower(btrim(email)) and position('@' in email) > 1
+  )
+);
+
+alter table public.admin_users enable row level security;
+revoke all on table public.admin_users from public, anon, authenticated;
+grant select on table public.admin_users to authenticated;
+
+drop policy if exists "Admins can read their own allowlist entry" on public.admin_users;
+create policy "Admins can read their own allowlist entry"
+on public.admin_users for select to authenticated
+using (email = lower(((select auth.jwt()) ->> 'email')));
+
+insert into public.admin_users (email)
+values ('ccsaripudin23@gmail.com')
+on conflict (email) do nothing;
+
+-- Public catalogue reads use the anon role; authenticated reads are admin-only.
+alter policy "Public can read active categories" on public.categories to anon;
+alter policy "Public can read active products" on public.products to anon;
+alter policy "Public can read images of active products" on public.product_images to anon;
+
+grant select on public.categories to authenticated;
+grant select, insert, update, delete on public.products to authenticated;
+grant select, insert, update, delete on public.product_images to authenticated;
+
+drop policy if exists "Admins can read all categories" on public.categories;
+create policy "Admins can read all categories"
+on public.categories for select to authenticated
+using (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can read all products" on public.products;
+create policy "Admins can read all products"
+on public.products for select to authenticated
+using (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can insert products" on public.products;
+create policy "Admins can insert products"
+on public.products for insert to authenticated
+with check (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can update products" on public.products;
+create policy "Admins can update products"
+on public.products for update to authenticated
+using (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+))
+with check (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can delete products" on public.products;
+create policy "Admins can delete products"
+on public.products for delete to authenticated
+using (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can read all product images" on public.product_images;
+create policy "Admins can read all product images"
+on public.product_images for select to authenticated
+using (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can insert product images" on public.product_images;
+create policy "Admins can insert product images"
+on public.product_images for insert to authenticated
+with check (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can update product images" on public.product_images;
+create policy "Admins can update product images"
+on public.product_images for update to authenticated
+using (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+))
+with check (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+drop policy if exists "Admins can delete product images" on public.product_images;
+create policy "Admins can delete product images"
+on public.product_images for delete to authenticated
+using (exists (
+  select 1 from public.admin_users a
+  where a.email = lower(((select auth.jwt()) ->> 'email'))
+));
+
+-- Storage grants to authenticated are still guarded by the policies below.
+grant select, insert, update, delete on storage.objects to authenticated;
+
+drop policy if exists "Admins can upload product images" on storage.objects;
+create policy "Admins can upload product images"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'product-images'
+  and exists (
+    select 1 from public.admin_users a
+    where a.email = lower(((select auth.jwt()) ->> 'email'))
+  )
+);
+
+drop policy if exists "Admins can update product images in storage" on storage.objects;
+create policy "Admins can update product images in storage"
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'product-images'
+  and exists (
+    select 1 from public.admin_users a
+    where a.email = lower(((select auth.jwt()) ->> 'email'))
+  )
+)
+with check (
+  bucket_id = 'product-images'
+  and exists (
+    select 1 from public.admin_users a
+    where a.email = lower(((select auth.jwt()) ->> 'email'))
+  )
+);
+
+drop policy if exists "Admins can delete product images in storage" on storage.objects;
+create policy "Admins can delete product images in storage"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'product-images'
+  and exists (
+    select 1 from public.admin_users a
+    where a.email = lower(((select auth.jwt()) ->> 'email'))
+  )
+);
