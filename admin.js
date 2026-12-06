@@ -3,7 +3,7 @@
 const SUPABASE_URL='https://qargnijwavdqcspwqmlu.supabase.co';
 const SUPABASE_KEY='sb_publishable_YGPdNyRX8n7ryQhh5a6EAQ_aWc-Ggeg';
 const ADMIN_USERNAME='admin';
-const ADMIN_AUTH_EMAIL='ccsaripudin23@gmail.com';
+const ADMIN_AUTH_EMAIL='zaqucc@gmail.com';
 const MAX_PHOTOS=3,MAX_FILE_SIZE=8*1024*1024;
 const ALLOWED_TYPES=['image/jpeg','image/png','image/webp','image/avif'];
 const $=id=>document.getElementById(id);
