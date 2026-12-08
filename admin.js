@@ -2,8 +2,7 @@
 'use strict';
 const SUPABASE_URL='https://qargnijwavdqcspwqmlu.supabase.co';
 const SUPABASE_KEY='sb_publishable_YGPdNyRX8n7ryQhh5a6EAQ_aWc-Ggeg';
-const ADMIN_USERNAME='admin';
-const ADMIN_AUTH_EMAIL='zaqucc@gmail.com';
+
 const MAX_PHOTOS=3,MAX_FILE_SIZE=8*1024*1024;
 const ALLOWED_TYPES=['image/jpeg','image/png','image/webp','image/avif'];
 const $=id=>document.getElementById(id);
@@ -17,14 +16,22 @@ function setView(name){const dashboard=name==='dashboard';$('dashboardView').cla
 function setProductMessage(text,type=''){formMessage(text,type)}
 async function requestLogin(event){
  event.preventDefault();
- const username=$('loginUsername').value.trim().toLowerCase();
+ const email=$('loginEmail').value.trim().toLowerCase();
  const password=$('loginPassword').value;
- if(username!==ADMIN_USERNAME||!password){message('Username atau password salah.','error');return}
- const button=$('loginButton');button.disabled=true;button.textContent='Memeriksa akun...';message('Memverifikasi username dan password.');
+ if(!email||!password){message('Email dan password wajib diisi.','error');return}
+ const button=$('loginButton');button.disabled=true;button.textContent='Memeriksa akun...';message('Memverifikasi akun melalui Supabase.');
  try{
-  const {error}=await db.auth.signInWithPassword({email:ADMIN_AUTH_EMAIL,password});
+  const {error}=await db.auth.signInWithPassword({email,password});
   if(error)throw error;
- }catch(error){message('Login gagal. Periksa username dan password, lalu coba lagi.','error');console.error('Admin sign-in:',error)}
+ }catch(error){
+  const code=error?.code||error?.name||'';
+  const msg=code==='invalid_credentials'?'Email atau password tidak sesuai.':
+   code==='email_not_confirmed'?'Email akun belum dikonfirmasi. Minta konfirmasi akun melalui Supabase terlebih dahulu.':
+   code==='too_many_requests'?'Terlalu banyak percobaan. Tunggu beberapa menit sebelum mencoba lagi.':
+   /fetch|network/i.test(error?.message||'')?'Koneksi ke Supabase gagal. Periksa internet lalu coba lagi.':
+   'Login gagal: '+(error?.message||'periksa email dan password.');
+  message(msg,'error');console.error('Admin sign-in:',error)
+ }
  finally{button.disabled=false;button.innerHTML='<span class="material-symbols-outlined">lock_open</span>Masuk ke panel'}
 }
 async function authorize(user){
