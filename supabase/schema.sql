@@ -162,7 +162,7 @@ on public.admin_users for select to authenticated
 using (email = lower(((select auth.jwt()) ->> 'email')));
 
 insert into public.admin_users (email)
-values ('ccsaripudin23@gmail.com')
+values ('zaqucc@gmail.com')
 on conflict (email) do nothing;
 
 -- Public catalogue reads use the anon role; authenticated reads are admin-only.
